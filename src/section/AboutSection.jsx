@@ -19,9 +19,6 @@ import aboutphilosophyImage from "../assets/3rdabout.png";
 import creativeStrategyImage from "../assets/4thabout.png";
 import broadcastStudioImage from "../assets/5thabout.png";
 import aboutApproachImage from "../assets/6thabout.png";
-import digitalAboutImage from "../assets/digitaabout.png";
-import softwareAboutImage from "../assets/softwareabout.png";
-import podcastAboutImage from "../assets/podcastabout.png";
 
 const assets = {
   office: aboutOfficeImage,
@@ -109,21 +106,43 @@ function SectionBadge({ children }) {
 }
 
 function About() {
-  const aboutSlides = [
-    digitalAboutImage,
-    softwareAboutImage,
-    podcastAboutImage,
-  ];
+  const [aboutSlides, setAboutSlides] = useState([]);
+  const [currentAboutSlide, setCurrentAboutSlide] = useState(0);
 
-const [currentAboutSlide, setCurrentAboutSlide] = useState(0);
+  const API_BASE = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/$/, "");
 
-useEffect(() => {
-  const interval = setInterval(() => {
-    setCurrentAboutSlide((prev) => (prev + 1) % aboutSlides.length);
-  }, 3000);
+  useEffect(() => {
+    const fetchAboutBanners = async () => {
+      try {
+        const response = await fetch(`${API_BASE}/api/hero-banners?page=about`);
+        if (!response.ok) throw new Error(`Banner request failed: ${response.status}`);
+        const data = await response.json();
+        const banners = Array.isArray(data) ? data : Array.isArray(data.banners) ? data.banners : [];
+        const images = banners
+          .filter((banner) => banner.is_active !== false && banner.image)
+          .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0))
+          .map((banner) => {
+            const image = banner.image;
+            return /^https?:\/\//i.test(image) ? image : `${API_BASE}${image.startsWith("/") ? "" : "/"}${image}`;
+          });
+        setAboutSlides(images);
+        setCurrentAboutSlide(0);
+      } catch (error) {
+        console.error("Failed to load About hero banners:", error);
+        setAboutSlides([]);
+      }
+    };
+    fetchAboutBanners();
+  }, [API_BASE]);
 
-  return () => clearInterval(interval);
-}, []);
+  useEffect(() => {
+    if (aboutSlides.length <= 1) return;
+    const interval = setInterval(() => {
+      setCurrentAboutSlide((prev) => (prev + 1) % aboutSlides.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [aboutSlides.length]);
+
   const handleContact = () => {
     window.location.href = "/contact";
   };
@@ -215,20 +234,22 @@ useEffect(() => {
             </button>
           </div>
         </div>
-        <div className="about-hero-slide-dots" aria-label="About hero slideshow controls">
-          {aboutSlides.map((_, index) => (
-            <button
-              key={index}
-              type="button"
-              className={`about-hero-slide-dot ${
-                currentAboutSlide === index ? "active" : ""
-              }`}
-              onClick={() => setCurrentAboutSlide(index)}
-              aria-label={`Show background image ${index + 1}`}
-              aria-current={currentAboutSlide === index ? "true" : undefined}
-            />
-          ))}
-        </div>
+        {aboutSlides.length > 1 && (
+          <div className="about-hero-slide-dots" aria-label="About hero slideshow controls">
+            {aboutSlides.map((_, index) => (
+              <button
+                key={index}
+                type="button"
+                className={`about-hero-slide-dot ${
+                  currentAboutSlide === index ? "active" : ""
+                }`}
+                onClick={() => setCurrentAboutSlide(index)}
+                aria-label={`Show background image ${index + 1}`}
+                aria-current={currentAboutSlide === index ? "true" : undefined}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* ================= OUR BELIEF ================= */}

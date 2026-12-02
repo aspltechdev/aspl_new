@@ -1,14 +1,16 @@
-
 import React, { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
+
 import {
   LayoutDashboard,
   Users,
   BriefcaseBusiness,
+  Share2,
   LogOut,
   Menu,
   X,
-  Building2
+  Building2,
+  Images,
 } from "lucide-react";
 import { adminLogout } from "./adminApi";
 import "./AdminDashboard.css";
@@ -25,27 +27,38 @@ export default function AdminLayout() {
     {
       label: "Dashboard",
       path: "/admin/dashboard",
-      icon: LayoutDashboard
+      icon: LayoutDashboard,
     },
     {
       label: "Contact Enquiries",
       path: "/admin/leads",
-      icon: Users
+      icon: Users,
+    },
+    {
+      label: "Social Links",
+      path: "/admin/social-links",
+      icon: Share2,
+    },
+    {
+      label: "Hero Banners",
+      path: "/admin/hero-banners",
+      icon: Images,
     },
     {
       label: "Career Applications",
       path: "/admin/applications",
-      icon: BriefcaseBusiness
-    }
+      icon: BriefcaseBusiness,
+    },
+    
+
   ];
 
-  const currentPage = links.find(
-    item => location.pathname === item.path
-  )?.label || "Administration";
+  const currentPage =
+    links.find((item) => location.pathname === item.path)?.label ||
+    "Administration";
 
   return (
     <div className="admin-layout">
-
       {open && (
         <div
           className="admin-overlay"
@@ -54,7 +67,6 @@ export default function AdminLayout() {
       )}
 
       <aside className={`admin-sidebar ${open ? "sidebar-open" : ""}`}>
-
         <div className="admin-brand">
           <Building2 size={29} />
 
@@ -90,7 +102,6 @@ export default function AdminLayout() {
         </nav>
 
         <div className="sidebar-account">
-
           <div className="account-info">
             <div className="account-avatar">
               {(admin.name || "A").charAt(0).toUpperCase()}
@@ -109,14 +120,11 @@ export default function AdminLayout() {
             <LogOut size={18} />
             Logout
           </button>
-
         </div>
       </aside>
 
       <main className="admin-main">
-
         <header className="admin-topbar">
-
           <button
             className="sidebar-toggle"
             onClick={() => setOpen(true)}
@@ -133,13 +141,11 @@ export default function AdminLayout() {
             <span className="online-dot" />
             {admin.name || "Administrator"}
           </div>
-
         </header>
 
         <div className="admin-page-content">
           <Outlet />
         </div>
-
       </main>
     </div>
   );

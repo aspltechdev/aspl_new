@@ -9,10 +9,20 @@ const validPlatforms = [
   "X",
 ];
 
-const validatePlatform = (platform) => {
-  if (!validPlatforms.includes(platform)) {
-    throw new Error("Invalid social media platform");
+const normalizePlatform = (platform) => {
+  if (typeof platform !== "string" || !platform.trim()) {
+    throw new Error("Platform name is required");
   }
+
+  const trimmedPlatform = platform.trim();
+
+  // Match standard platforms without case sensitivity.
+  const existingPlatform = validPlatforms.find(
+    (item) => item.toLowerCase() === trimmedPlatform.toLowerCase()
+  );
+
+  // Accept standard names or custom platform names.
+  return existingPlatform || trimmedPlatform;
 };
 
 const validateUrl = (url) => {
@@ -48,9 +58,9 @@ export const getAllLinksService = async () => {
 export const createLinkService = async (data) => {
   const { platform, url, is_active = true, sort_order = 0 } = data;
 
-  validatePlatform(platform);
+  const normalizedPlatform = normalizePlatform(platform);
 
-  if (typeof url !== "string") {
+  if (typeof url !== "string" || !url.trim()) {
     throw new Error("URL is required");
   }
 
@@ -64,7 +74,7 @@ export const createLinkService = async (data) => {
 
   return await prisma.social_links.create({
     data: {
-      platform,
+      platform: normalizedPlatform,
       url: validateUrl(url),
       is_active,
       sort_order,
@@ -87,12 +97,11 @@ export const updateLinkService = async (id, data) => {
   const updateData = {};
 
   if (data.platform !== undefined) {
-    validatePlatform(data.platform);
-    updateData.platform = data.platform;
+    updateData.platform = normalizePlatform(data.platform);
   }
 
   if (data.url !== undefined) {
-    if (typeof data.url !== "string") {
+    if (typeof data.url !== "string" || !data.url.trim()) {
       throw new Error("Invalid URL");
     }
 

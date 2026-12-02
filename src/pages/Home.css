@@ -4513,3 +4513,21 @@
   width: 100%;
   min-height: 350px;
 }
+/* SPINNING ORBIT IMAGE */
+.aspl-orbit {
+  display: block;
+  width: min(100%, 440px);
+  height: auto;
+  overflow: visible;
+  animation: orbit-spin 5s linear infinite;
+  transform-origin: center center;
+}
+
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

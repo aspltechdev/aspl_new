@@ -29,6 +29,9 @@ import jaipharma from "../assets/jaipharma.png";
 import kitd from "../assets/kitd.png";
 import masterchemicals from "../assets/masterchemicals.png";
 import mehashruthi from "../assets/mehashruthi.png";
+import seslide from "../assets/seslide.png";
+import dmslide from "../assets/dmslide.png";
+import podslide from "../assets/podslide.png";
 
 import samarth from "../assets/samarth.png";
 import snga from "../assets/snga.png";
@@ -59,21 +62,21 @@ const services = [
   {
     title: "Software Development",
     category: "software",
-    image: thirdHomeImage,
+    image: seslide , 
     description:
       "Building scalable enterprise systems, seamless cloud integrations, and custom digital applications for modern businesses. We combine innovative technology, robust architecture, and user-focused engineering to deliver secure, efficient, and future-ready solutions that drive business growth and operational excellence.",
   },
   {
     title: "Digital Marketing",
     category: "marketing",
-    image: fourthHomeImage,
+    image: dmslide,
     description:
       "We develop revenue-focused digital marketing strategies, targeted customer acquisition campaigns, and effective brand positioning to help businesses grow. By combining data-driven insights, performance analytics, and continuous optimization, we improve marketing efficiency, strengthen brand visibility, and deliver measurable results for sustainable business growth.",
   },
   {
     title: "Podcast & Creator Studio",
     category: "studio",
-    image: fifthHomeImage,
+    image: podcastImage,
     description:
       "We deliver end-to-end studio design, professional acoustic treatment, and advanced 4K recording infrastructure tailored to modern production needs. From space planning and sound optimization to broadcast equipment integration, our solutions create reliable, high-performance environments for professional recording, broadcasting, and content production.",
   },
@@ -159,13 +162,51 @@ const Home = () => {
   const [activeFilter, setActiveFilter] = useState("all");
   const [testimonialIndex, setTestimonialIndex] = useState(0);
   const [projectType, setProjectType] = useState("Software Development");
-const heroImages = [
+const fallbackHeroImages = [
   podcastImage,
   digitalMarketingImage,
   softwareDeveloperImage,
 ];
 
+const [heroBanners, setHeroBanners] = useState([]);
 const [heroSlide, setHeroSlide] = useState(0);
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+const heroImages = heroBanners.map((banner) => {
+  const imageUrl = banner.image;
+  return imageUrl.startsWith("http")
+    ? imageUrl
+    : `${API_BASE}${imageUrl}`;
+});
+useEffect(() => {
+  const fetchHeroBanners = async () => {
+    try {
+      const response = await fetch(`${API_BASE}/api/hero-banners?page=home`);
+      if (!response.ok) throw new Error("Failed to fetch hero banners");
+
+      const banners = await response.json();
+      setHeroBanners(Array.isArray(banners) ? banners : []);
+      setHeroSlide(0);
+    } catch (error) {
+      console.error("Home hero banners fetch error:", error);
+      setHeroBanners([]);
+    }
+  };
+
+  fetchHeroBanners();
+}, []);
+
+useEffect(() => {
+  if (heroImages.length <= 1) return;
+
+  const interval = setInterval(() => {
+    setHeroSlide((current) => (current + 1) % heroImages.length);
+  }, 3000);
+
+  return () => clearInterval(interval);
+}, [heroImages.length]);
+
 useEffect(() => {
   const scriptId = "elfsight-platform-script";
 
@@ -181,13 +222,7 @@ useEffect(() => {
     // Keep the script loaded when navigating between pages.
   };
 }, []);
-useEffect(() => {
-  const interval = setInterval(() => {
-    setHeroSlide((current) => (current + 1) % heroImages.length);
-  }, 3000);
 
-  return () => clearInterval(interval);
-}, []);
   const filteredServices =
     activeFilter === "all"
       ? services
@@ -209,18 +244,20 @@ useEffect(() => {
       {/* HERO SECTION */}
     <section className="aspl-hero" id="home">
 
-  {/* AUTOMATIC HERO BACKGROUND SLIDESHOW */}
-  <div className="aspl-hero-slideshow">
-    {heroImages.map((image, index) => (
-      <div
-        key={index}
-        className={`aspl-hero-slide ${
-          heroSlide === index ? "active" : ""
-        }`}
-        style={{ backgroundImage: `url(${image})` }}
-      />
-    ))}
-  </div>
+  {/* ADMIN-MANAGED HERO BACKGROUND SLIDESHOW */}
+  {heroImages.length > 0 && (
+    <div className="aspl-hero-slideshow">
+      {heroImages.map((image, index) => (
+        <div
+          key={index}
+          className={`aspl-hero-slide ${
+            heroSlide === index ? "active" : ""
+          }`}
+          style={{ backgroundImage: `url("${image}")` }}
+        />
+      ))}
+    </div>
+  )}
 
   <div className="aspl-hero-inner">
     
@@ -260,7 +297,8 @@ useEffect(() => {
     className="aspl-orbit"
   />
 </div>
-<div className="aspl-hero-dots">
+{heroImages.length > 1 && (
+  <div className="aspl-hero-dots">
   {heroImages.map((_, index) => (
     <button
       key={index}
@@ -271,7 +309,8 @@ useEffect(() => {
       aria-label={`Go to slide ${index + 1}`}
     />
   ))}
-</div>
+  </div>
+)}
           </div>
       </section>
 

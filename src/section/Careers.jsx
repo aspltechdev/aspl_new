@@ -11,9 +11,6 @@ import {
   ChevronDown,
 } from "lucide-react";
 import "./Careers.css";
-import careersImage from "../assets/1stcareer.png";
-import careerBackground1 from "../assets/careerhero1.png";
-import careerBackground2 from "../assets/carrerhero2.png";
 const jobs = [
   {
     id: "uiux",
@@ -50,15 +47,46 @@ const jobs = [
 ];
 
 const Careers = () => {
-  const careerBackgrounds = [careerBackground1, careerBackground2];
+  const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  const [careerBackgrounds, setCareerBackgrounds] = useState([]);
   const [activeCareerBackground, setActiveCareerBackground] = useState(0);
 
   useEffect(() => {
+    const fetchCareerBanners = async () => {
+      try {
+        const response = await fetch(`${API_BASE}/api/hero-banners?page=careers`);
+        if (!response.ok) throw new Error("Failed to fetch Careers banners");
+        const result = await response.json();
+        const banners = Array.isArray(result)
+          ? result
+          : result.banners || result.data || [];
+
+        const images = banners.map((banner) => {
+          const imagePath = banner.image || banner.imageUrl || banner.url;
+          if (!imagePath) return null;
+          return imagePath.startsWith("http")
+            ? imagePath
+            : `${API_BASE}${imagePath.startsWith("/") ? "" : "/"}${imagePath}`;
+        }).filter(Boolean);
+
+        setCareerBackgrounds(images);
+        setActiveCareerBackground(0);
+      } catch (error) {
+        console.error("Careers banner fetch error:", error);
+        setCareerBackgrounds([]);
+      }
+    };
+
+    fetchCareerBanners();
+  }, [API_BASE]);
+
+  useEffect(() => {
+    if (careerBackgrounds.length <= 1) return;
     const slideTimer = window.setInterval(() => {
       setActiveCareerBackground((current) => (current + 1) % careerBackgrounds.length);
     }, 3000);
     return () => window.clearInterval(slideTimer);
-  }, []);
+  }, [careerBackgrounds.length]);
 
   const [expandedJob, setExpandedJob] = useState(null);
   const [showApplicationForm, setShowApplicationForm] = useState(false);
@@ -260,12 +288,7 @@ const handleSubmit = async (event) => {
           </div>
         </div>
 
-        <div className="careers-hero-image">
-          <img
-            src={careersImage}
-            alt="Professional exploring career opportunities"
-          />
-        </div>
+      
 
         <div className="careers-hero-dots" aria-label="Career background slides">
           {careerBackgrounds.map((_, index) => (

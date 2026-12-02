@@ -7,12 +7,13 @@ import {
   useLocation
 } from "react-router-dom";
 
+import HeroBanners from "./admin/HeroBanners";
 import AdminLogin from "./admin/AdminLogin";
 import AdminLayout from "./admin/AdminLayout";
 import AdminDashboard from "./admin/AdminDashboard";
 import Leads from "./admin/Leads";
 import Applications from "./admin/Applications";
-
+import SocialLinks from "./admin/sociallinks";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
@@ -81,10 +82,14 @@ export default function App() {
       </Route>
 
       {/* ADMIN PANEL */}
+      
       <Route path="/admin" element={<AdminRouter />}>
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="leads" element={<Leads />} />
         <Route path="applications" element={<Applications />} />
+        <Route path="hero-banners" element={<HeroBanners />} />
+          <Route path="social-links" element={<SocialLinks />} />
+
       </Route>
 
       {/* UNKNOWN ROUTES */}

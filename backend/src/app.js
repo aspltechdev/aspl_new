@@ -1,7 +1,8 @@
 
 import express from "express";
 import cors from "cors";
-
+import path from "path";
+import heroBannerRoutes from "./routes/heroBannerRoutes.js";
 import socialLinkRoutes from "./routes/socialLinkRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import leadRoutes from "./routes/leadRoutes.js";
@@ -37,7 +38,7 @@ app.use(cors(corsOptions));
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
+app.use("/uploads", express.static(path.resolve("uploads")));
 // Health check
 app.get("/", (req, res) => {
   res.json({
@@ -47,7 +48,7 @@ app.get("/", (req, res) => {
 
 // API routes
 app.use("/api/social-links", socialLinkRoutes);
-
+app.use("/api/hero-banners", heroBannerRoutes);
 app.get("/debug-routes", (req, res) => {
   res.json({
     socialLinksMounted: true,
@@ -65,6 +66,7 @@ app.use("/api/follow-ups", followUpRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
 // General error handler
+// General error handler
 app.use((err, req, res, next) => {
   console.error("Express error:", err);
 
@@ -72,7 +74,7 @@ app.use((err, req, res, next) => {
     return res.status(400).json({
       message:
         err.code === "LIMIT_FILE_SIZE"
-          ? "Resume must be 5 MB or smaller"
+          ? "Uploaded file exceeds the allowed size limit"
           : err.message,
     });
   }
@@ -89,5 +91,4 @@ app.use((err, req, res, next) => {
         : err.message || "Bad request",
   });
 });
-
 export default app;

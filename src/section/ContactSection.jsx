@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Send,
   Phone,
@@ -6,11 +6,39 @@ import {
   Clock3,
 } from "lucide-react";
 import "./ContactSection.css";
-import careerImage from "../assets/careerhero1.png";
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
 const ContactSection = () => {
+  const [heroBanner, setHeroBanner] = useState(null);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    const fetchContactBanner = async () => {
+      try {
+        const response = await fetch(`${API_BASE}/api/hero-banners?page=contact`);
+        if (!response.ok) return;
+        const result = await response.json();
+        const banners = Array.isArray(result)
+          ? result
+          : result.banners || result.data || [];
+        const banner = banners.find((item) => item.is_active !== false) || banners[0];
+        if (banner) {
+          const imagePath = banner.image || banner.imageUrl || banner.url;
+          if (imagePath) {
+            setHeroBanner(
+              imagePath.startsWith("http") ? imagePath : `${API_BASE}${imagePath}`
+            );
+          }
+        }
+      } catch (error) {
+        console.error("Contact hero banner fetch error:", error);
+      }
+    };
+
+    fetchContactBanner();
+  }, []);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -113,15 +141,9 @@ const ContactSection = () => {
       <section
         className="contact-hero"
         style={{
-          backgroundImage: `
-            linear-gradient(
-              90deg,
-              rgba(0, 15, 38, 0.95) 0%,
-              rgba(0, 24, 51, 0.82) 45%,
-              rgba(0, 24, 51, 0.35) 100%
-            ),
-            url(${careerImage})
-          `,
+          backgroundImage: heroBanner
+            ? `linear-gradient(90deg, rgba(0, 15, 38, 0.95) 0%, rgba(0, 24, 51, 0.82) 45%, rgba(0, 24, 51, 0.35) 100%), url(${heroBanner})`
+            : "linear-gradient(90deg, rgba(0, 15, 38, 0.95) 0%, rgba(0, 24, 51, 0.82) 45%, rgba(0, 24, 51, 0.35) 100%)",
         }}
       >
         <div className="contact-hero-content">

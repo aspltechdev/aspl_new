@@ -228,16 +228,49 @@ const faqItems = [
 export default function ServicesSection() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [activeService, setActiveService] = useState("software");
+  const [heroBanners, setHeroBanners] = useState([]);
+
+  const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
   const activeContent = specializedContent[activeService];
   const activeCapabilities = capabilities[activeService];
 
-  const heroImages = [softwareImage, marketingImage, creatorImage];
+  const heroImages = heroBanners.map((banner) => {
+    const imagePath = banner.image || banner.imageUrl || banner.url;
+    if (!imagePath) return "";
+    return imagePath.startsWith("http") ? imagePath : `${API_BASE}${imagePath}`;
+  }).filter(Boolean);
 
   useEffect(() => {
+    let isMounted = true;
+
+    fetch(`${API_BASE}/api/hero-banners?page=services`)
+      .then((response) => {
+        if (!response.ok) throw new Error("Failed to fetch Services banners");
+        return response.json();
+      })
+      .then((data) => {
+        if (!isMounted) return;
+        const banners = Array.isArray(data) ? data : data.banners || data.data || [];
+        setHeroBanners(banners);
+        setActiveSlide(0);
+      })
+      .catch((error) => {
+        console.error("Services hero banners error:", error);
+        if (isMounted) setHeroBanners([]);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [API_BASE]);
+
+  useEffect(() => {
+    if (heroImages.length <= 1) return;
+
     const interval = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % heroImages.length);
-    }, 5000);
+    }, 3000);
 
     return () => clearInterval(interval);
   }, [heroImages.length]);
@@ -248,13 +281,6 @@ export default function ServicesSection() {
       block: "start",
     });
   };
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % heroImages.length);
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, []);
   return (
     <main className="services-page">
       {/* HERO */}
