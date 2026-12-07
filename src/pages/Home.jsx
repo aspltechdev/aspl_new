@@ -38,6 +38,7 @@ import snga from "../assets/snga.png";
 import sukanya from "../assets/sukanya.png";
 import lms from "../assets/lms.png";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import podcastImage from "../assets/podcast.png";
 import digitalMarketingImage from "../assets/digitalmarketing.png";
@@ -161,6 +162,7 @@ const clientLogos = [
 const Home = () => {
   const [activeFilter, setActiveFilter] = useState("all");
   const [testimonialIndex, setTestimonialIndex] = useState(0);
+  const navigate = useNavigate();
   const [projectType, setProjectType] = useState("Software Development");
 const fallbackHeroImages = [
   podcastImage,
@@ -651,18 +653,23 @@ useEffect(() => {
             ))}
           </div>
 
-          <div className="aspl-project-actions">
-            <button className="aspl-project-submit" type="submit">
-              Discuss Your Project <ArrowRight size={17} />
-            </button>
+      <div className="aspl-project-actions">
+  <button
+    type="button"
+    className="aspl-project-submit"
+    onClick={() => navigate("/contact")}
+  >
+    Discuss Your Project <ArrowRight size={17} />
+  </button>
 
-            <a
-              href="mailto:info@aspltechsolutions.com?subject=Consultation%20Request"
-              className="aspl-project-schedule"
-            >
-              Schedule a Consultation <CalendarDays size={16} />
-            </a>
-          </div>
+  <button
+    type="button"
+    className="aspl-project-schedule"
+    onClick={() => navigate("/contact")}
+  >
+    Schedule a Consultation <CalendarDays size={16} />
+  </button>
+</div>
 
           <p className="aspl-project-note">
             Guaranteed response within 24 business hours · Strict NDA Available

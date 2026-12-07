@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import "./AboutSection.css";
-import aboutOfficeImage from "../assets/1stabout.png";
+
 import aboutteamImage from "../assets/2ndabout.png";
 import aboutphilosophyImage from "../assets/3rdabout.png";
 import creativeStrategyImage from "../assets/4thabout.png";
@@ -21,7 +21,7 @@ import broadcastStudioImage from "../assets/5thabout.png";
 import aboutApproachImage from "../assets/6thabout.png";
 
 const assets = {
-  office: aboutOfficeImage,
+  
   belief: aboutphilosophyImage,
   culture: "/assets/about-culture.png",
   strategy: "/assets/about-strategy.png",
@@ -186,53 +186,7 @@ function About() {
             </button>
           </div>
 
-          <div className="about-hero-visual">
-            <img
-              className="about-office-image"
-              src={aboutOfficeImage}
-              alt="ASPL office building"
-            />
-
-            <div className="about-values-card">
-              <span>
-                <i className="about-dot dot-cyan" />
-                Technology
-              </span>
-              <span>
-                <i className="about-dot dot-yellow" />
-                Creativity
-              </span>
-              <span>
-                <i className="about-dot dot-purple" />
-                Collaboration
-              </span>
-              <span>
-                <i className="about-dot dot-orange" />
-                Business Impact
-              </span>
-            </div>
-
-            <button
-              className="about-video-card"
-              onClick={() =>
-                document
-                  .getElementById("about-culture")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
-              aria-label="Explore ASPL culture"
-            >
-              <span className="about-play-icon">
-                <Play size={17} fill="currentColor" />
-              </span>
-
-              <span className="about-video-copy">
-                <strong>A glimpse into ASPL</strong>
-                <small>Tech, creators & culture</small>
-              </span>
-
-              <span className="about-video-time">02:18</span>
-            </button>
-          </div>
+        
         </div>
         {aboutSlides.length > 1 && (
           <div className="about-hero-slide-dots" aria-label="About hero slideshow controls">

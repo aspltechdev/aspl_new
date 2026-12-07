@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
@@ -11,7 +12,9 @@ import {
   X,
   Building2,
   Images,
+  ContactRound,
 } from "lucide-react";
+
 import { adminLogout } from "./adminApi";
 import "./AdminDashboard.css";
 
@@ -35,6 +38,11 @@ export default function AdminLayout() {
       icon: Users,
     },
     {
+  label: "CRM",
+  path: "/admin/crm",
+  icon: Users,
+},
+    {
       label: "Social Links",
       path: "/admin/social-links",
       icon: Share2,
@@ -49,8 +57,6 @@ export default function AdminLayout() {
       path: "/admin/applications",
       icon: BriefcaseBusiness,
     },
-    
-
   ];
 
   const currentPage =
@@ -72,7 +78,7 @@ export default function AdminLayout() {
 
           <div>
             <strong>ASPL TECH</strong>
-            <span>ADMIN PANEL</span>
+            <span>ADMIN</span>
           </div>
 
           <button
@@ -108,7 +114,9 @@ export default function AdminLayout() {
             </div>
 
             <div>
-              <strong>{admin.name || "Administrator"}</strong>
+              <strong>
+                {(admin.name || "Administrator").replace(/^CRM\s+/i, "")}
+              </strong>
               <span>{admin.email || "ASPL Admin"}</span>
             </div>
           </div>

@@ -6,7 +6,7 @@ import {
   Outlet,
   useLocation
 } from "react-router-dom";
-
+import CRM from "./admin/crm";
 import HeroBanners from "./admin/HeroBanners";
 import AdminLogin from "./admin/AdminLogin";
 import AdminLayout from "./admin/AdminLayout";
@@ -86,6 +86,7 @@ export default function App() {
       <Route path="/admin" element={<AdminRouter />}>
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="leads" element={<Leads />} />
+        <Route path="crm" element={<CRM />} />
         <Route path="applications" element={<Applications />} />
         <Route path="hero-banners" element={<HeroBanners />} />
           <Route path="social-links" element={<SocialLinks />} />

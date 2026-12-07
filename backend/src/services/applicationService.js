@@ -41,6 +41,18 @@ export const updateApplicationStatusService = async (id, status) => {
   });
 };
 
+// Mark application as viewed
+export const markApplicationViewedService = async (id) => {
+  return await prisma.applications.update({
+    where: {
+      id: BigInt(id),
+    },
+    data: {
+      viewed_at: new Date(),
+    },
+  });
+};
+
 // Find application for resume download
 export const getApplicationByIdService = async (id) => {
   return await prisma.applications.findUnique({

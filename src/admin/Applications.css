@@ -1,8 +1,13 @@
 
 @import "./Leads.css";
 
+/* =========================================
+   CAREER APPLICATIONS PAGE
+========================================= */
+
 .records-page {
   width: 100%;
+  min-width: 0;
 }
 
 .records-page .primary-action {
@@ -18,10 +23,7 @@
   vertical-align: middle;
 }
 
-.records-page .admin-table th {
-  white-space: nowrap;
-}
-
+.records-page .admin-table th,
 .records-page .admin-table td {
   white-space: nowrap;
 }
@@ -29,4 +31,574 @@
 .records-page .admin-table td:first-child {
   white-space: normal;
   min-width: 180px;
+}
+
+/* =========================================
+   POSITION SELECTION CARDS - COMPACT HORIZONTAL SCROLL
+========================================= */
+
+.records-page .career-applications-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 18px;
+  width: min(440px, 100%);
+  max-width: 100%;
+  margin: 26px 0;
+  padding: 5px 4px 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #9aabba #edf2f7;
+}
+
+.records-page .career-applications-grid::-webkit-scrollbar {
+  height: 7px;
+}
+
+.records-page .career-applications-grid::-webkit-scrollbar-track {
+  background: #edf2f7;
+  border-radius: 10px;
+}
+
+.records-page .career-applications-grid::-webkit-scrollbar-thumb {
+  background: #9aabba;
+  border-radius: 10px;
+}
+
+.records-page .career-applications-grid::-webkit-scrollbar-thumb:hover {
+  background: #71869c;
+}
+
+.records-page .career-position-button {
+  flex: 0 0 220px;
+  width: 220px;
+  min-width: 220px;
+  max-width: 220px;
+  height: 145px;
+  min-height: 145px;
+  max-height: 145px;
+  aspect-ratio: auto;
+  box-sizing: border-box;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid #dfe8f2;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #12365c;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease,
+    box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.records-page .career-position-button span {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.records-page .career-position-button small {
+  color: #788ba3;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.records-page .career-position-button:hover {
+  transform: translateY(-3px);
+  border-color: #0aaeb5;
+  box-shadow: 0 8px 22px rgba(15, 55, 90, 0.08);
+}
+
+.records-page .career-position-button.active {
+  border-color: #0aaeb5;
+  background: #eafafa;
+  box-shadow: 0 0 0 3px rgba(10, 174, 181, 0.10);
+}
+
+/* =========================================
+   APPLICATIONS SECTION HEADING
+========================================= */
+
+.career-applications-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 30px 0 18px;
+}
+
+.career-applications-heading h2 {
+  margin: 0 0 5px;
+  color: #12365c;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.career-applications-heading p {
+  margin: 0;
+  color: #788ba3;
+  font-size: 13px;
+}
+
+/* Reset Filters Button */
+
+.career-reset-button {
+  padding: 10px 15px;
+  border: 1px solid #dce6f0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #244b72;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.career-reset-button:hover {
+  border-color: #0aaeb5;
+  color: #078d94;
+  background: #f0ffff;
+}
+
+/* =========================================
+   FILTER TOOLBAR
+========================================= */
+
+.career-filter-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.6fr) repeat(3, minmax(145px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.career-filter-toolbar .search-box {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  box-sizing: border-box;
+}
+
+.career-filter-toolbar .search-box input {
+  width: 100%;
+  min-width: 0;
+}
+
+.career-filter-toolbar select {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  padding: 0 12px;
+
+  border: 1px solid #dfe7f0;
+  border-radius: 9px;
+
+  background: #ffffff;
+  color: #24415f;
+
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.career-filter-toolbar select:focus,
+.career-filter-toolbar .search-box:focus-within {
+  border-color: #0aaeb5;
+  box-shadow: 0 0 0 3px rgba(10, 174, 181, 0.10);
+}
+
+/* =========================================
+   APPLICANT RESULTS TABLE
+========================================= */
+
+.career-applicant-results {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.career-applicant-results .table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.career-applicant-results .admin-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+}
+
+.career-applicant-results .admin-table td strong {
+  display: block;
+  color: #183b60;
+  font-weight: 600;
+}
+
+.career-applicant-results .admin-table td small {
+  display: block;
+  margin-top: 4px;
+  color: #8191a5;
+  font-size: 12px;
+}
+
+.career-applicant-results .status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #edf4fb;
+  color: #315a80;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.career-applicant-results .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =========================================
+   APPLICANT DETAILS MODAL
+========================================= */
+
+.records-page .admin-modal {
+  max-width: 650px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.records-page .modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.records-page .modal-heading h2 {
+  margin-top: 6px;
+  color: #12365c;
+}
+
+.records-page .detail-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.records-page .detail-row span {
+  color: #788ba3;
+  font-size: 13px;
+}
+
+.records-page .detail-row strong {
+  color: #24415f;
+  font-size: 13px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.records-page .modal-section {
+  margin-top: 22px;
+}
+
+.records-page .modal-section h3 {
+  margin-bottom: 12px;
+  color: #12365c;
+  font-size: 16px;
+}
+
+.records-page .modal-section select,
+.records-page .modal-section textarea,
+.records-page .modal-section input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #dfe7f0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #24415f;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.records-page .modal-section select:focus,
+.records-page .modal-section textarea:focus,
+.records-page .modal-section input:focus {
+  border-color: #0aaeb5;
+  box-shadow: 0 0 0 3px rgba(10, 174, 181, 0.10);
+}
+
+.records-page .modal-section textarea {
+  resize: vertical;
+}
+
+.records-page .follow-note {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border: 1px solid #e5edf5;
+  border-radius: 9px;
+  background: #f9fbfd;
+}
+
+.records-page .follow-note p {
+  margin: 0 0 7px;
+  color: #24415f;
+  font-size: 13px;
+}
+
+.records-page .follow-note small {
+  color: #8292a5;
+  font-size: 11px;
+}
+
+.records-page .date-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 0 8px;
+  color: #526d89;
+  font-size: 13px;
+}
+
+/* =========================================
+   EMPTY AND ERROR MESSAGES
+========================================= */
+
+.records-page .empty-message {
+  padding: 22px;
+  color: #8292a5;
+  text-align: center;
+  font-size: 13px;
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 1000px) {
+  .career-filter-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 760px) {
+  .records-page .career-applications-grid {
+    width: min(100%, 440px);
+  }
+
+  .career-filter-toolbar {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .career-applications-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .career-position-buttons {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .records-page .primary-action {
+    width: 100%;
+  }
+
+  .records-page .admin-modal {
+    width: calc(100% - 24px);
+    max-height: 88vh;
+  }
+
+  .records-page .detail-row {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .records-page .career-position-button {
+    padding: 22px;
+  }
+
+  .records-page .career-position-button span {
+    font-size: 20px;
+  }
+}
+
+/* =========================================
+   INTERVIEW INVITATION FORM
+========================================= */
+
+.records-page .interview-invitation-form {
+  padding: 20px;
+  border: 1px solid #dce9f1;
+  border-radius: 12px;
+  background: #f8fbfd;
+}
+
+.records-page .interview-invitation-form h3 {
+  margin-bottom: 8px;
+  color: #12365c;
+}
+
+.records-page .interview-description {
+  margin: 0 0 16px;
+  color: #788ba3;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.records-page .interview-invitation-form input,
+.records-page .interview-invitation-form select {
+  margin-bottom: 10px;
+}
+
+.records-page .interview-recipient {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 12px 0 18px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #eafafa;
+}
+
+.records-page .interview-recipient span {
+  color: #71869c;
+  font-size: 12px;
+}
+
+.records-page .interview-recipient strong {
+  color: #087f86;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.records-page .interview-invitation-form .primary-action {
+  width: 100%;
+  justify-content: center;
+}
+
+.records-page .interview-invitation-form .primary-action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.records-page .interview-history-card {
+  padding: 15px;
+  margin-bottom: 12px;
+  border: 1px solid #e2eaf2;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.records-page .interview-history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.records-page .interview-history-header strong {
+  color: #183b60;
+  font-size: 14px;
+}
+
+.records-page .interview-history-card p {
+  margin: 7px 0;
+  color: #526d89;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.records-page .interview-history-card p strong {
+  color: #24415f;
+}
+
+.records-page .interview-history-card small {
+  display: block;
+  margin-top: 12px;
+  color: #8292a5;
+  font-size: 11px;
+}
+
+.records-page .interview-status {
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.records-page .interview-status.sent {
+  color: #087f53;
+  background: #e5f8ee;
+}
+
+.records-page .interview-status.pending {
+  color: #9a6800;
+  background: #fff4d8;
+}
+
+.records-page .interview-status.failed {
+  color: #b42318;
+  background: #fdebea;
+}
+
+.records-page .history-link a {
+  color: #078d94;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.records-page .history-link a:hover {
+  text-decoration: underline;
+}
+.application-view-tabs {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0;
+  border-bottom: 1px solid #e2eaf2;
+}
+
+.application-view-tabs button {
+  padding: 12px 18px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #718096;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.application-view-tabs button:hover {
+  color: #078d94;
+}
+
+.application-view-tabs button.active {
+  color: #078d94;
+  border-bottom-color: #078d94;
 }

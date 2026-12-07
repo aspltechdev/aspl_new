@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import {
@@ -5,6 +6,7 @@ import {
   getApplications,
   updateApplicationStatus,
   downloadResume,
+  markApplicationViewed,
 } from "../controllers/applicationController.js";
 
 import authMiddleware from "../middleware/authMiddleware.js";
@@ -12,22 +14,19 @@ import upload from "../middleware/uploadMiddleware.js";
 
 const router = express.Router();
 
-// Public application submission
+// Submit a new application
 router.post("/", upload.single("resume"), createApplication);
 
-// Protected admin routes
+// Get all applications
 router.get("/", authMiddleware, getApplications);
 
-router.patch(
-  "/:id/status",
-  authMiddleware,
-  updateApplicationStatus
-);
+// Update application status
+router.patch("/:id/status", authMiddleware, updateApplicationStatus);
 
-router.get(
-  "/:id/resume",
-  authMiddleware,
-  downloadResume
-);
+// Mark application as viewed
+router.patch("/:id/viewed", authMiddleware, markApplicationViewed);
+
+// Download applicant resume
+router.get("/:id/resume", authMiddleware, downloadResume);
 
 export default router;

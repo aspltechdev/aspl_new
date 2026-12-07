@@ -7,7 +7,12 @@ import {
   getApplicationsService,
   updateApplicationStatusService,
   getApplicationByIdService,
+  markApplicationViewedService,
 } from "../services/applicationService.js";
+
+import {
+  sendApplicationStatusEmail,
+} from "../services/emailService.js";
 
 // Helper: convert BigInt IDs to strings
 const formatApplication = (application) => ({
@@ -21,10 +26,48 @@ const formatApplication = (application) => ({
   })),
 });
 
+// Mark application as viewed
+export const markApplicationViewed = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!/^[1-9]\d*$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid application ID.",
+      });
+    }
+
+    const application = await markApplicationViewedService(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Application marked as viewed.",
+      application: {
+        ...application,
+        id: String(application.id),
+      },
+    });
+  } catch (error) {
+    console.error("Mark application viewed error:", error);
+
+    if (error.code === "P2025") {
+      return res.status(404).json({
+        success: false,
+        message: "Application not found.",
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update viewed status.",
+    });
+  }
+};
+
 // Create application
 export const createApplication = async (req, res) => {
   try {
-    // Normalize form-data keys
     const formData = Object.fromEntries(
       Object.entries(req.body).map(([key, value]) => [
         key.trim(),
@@ -41,7 +84,6 @@ export const createApplication = async (req, res) => {
       experienceLevel,
     } = formData;
 
-    // Validate required fields
     if (
       !name?.trim() ||
       !email?.trim() ||
@@ -51,7 +93,8 @@ export const createApplication = async (req, res) => {
       req.file.size === 0
     ) {
       return res.status(400).json({
-        message: "Please provide all required details and a valid resume",
+        success: false,
+        message: "Please provide all required details and a valid resume.",
       });
     }
 
@@ -60,11 +103,12 @@ export const createApplication = async (req, res) => {
 
     if (!emailRegex.test(email.trim())) {
       return res.status(400).json({
-        message: "Please provide a valid email address",
+        success: false,
+        message: "Please provide a valid email address.",
       });
     }
 
-    // Validate actual uploaded file signature
+    // Validate uploaded file signature
     const fileBuffer = fs.readFileSync(req.file.path);
     const ext = path.extname(req.file.originalname).toLowerCase();
 
@@ -87,12 +131,12 @@ export const createApplication = async (req, res) => {
 
     if (!isPdf && !isDoc && !isDocx) {
       return res.status(400).json({
+        success: false,
         message:
-          "Uploaded file does not match a supported PDF, DOC or DOCX format",
+          "Uploaded file does not match a supported PDF, DOC or DOCX format.",
       });
     }
 
-    // Database operation through service
     const application = await createApplicationService({
       name,
       email,
@@ -104,7 +148,8 @@ export const createApplication = async (req, res) => {
     });
 
     return res.status(201).json({
-      message: "Application submitted successfully",
+      success: true,
+      message: "Application submitted successfully.",
       application: {
         ...application,
         id: application.id.toString(),
@@ -114,18 +159,9 @@ export const createApplication = async (req, res) => {
     console.error("Create application error:", error);
 
     return res.status(500).json({
-      message: "Unable to submit application",
+      success: false,
+      message: "Unable to submit application.",
     });
-  } finally {
-    // Remove uploaded file if it wasn't saved successfully
-    if (
-      req.file &&
-      req.file.path &&
-      fs.existsSync(req.file.path)
-    ) {
-      // The file is retained after successful database insertion.
-      // Cleanup is handled in the catch/validation paths below.
-    }
   }
 };
 
@@ -134,30 +170,34 @@ export const getApplications = async (req, res) => {
   try {
     const applications = await getApplicationsService();
 
-    return res.json(
+    return res.status(200).json(
       applications.map(formatApplication)
     );
   } catch (error) {
     console.error("Get applications error:", error);
 
     return res.status(500).json({
-      message: "Unable to fetch applications",
+      success: false,
+      message: "Unable to fetch applications.",
     });
   }
 };
 
-// Update application status
+// Update application status and send corresponding email
 export const updateApplicationStatus = async (req, res) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
 
-    if (!/^\d+$/.test(id) || BigInt(id) <= 0n) {
+    // Validate application ID
+    if (!/^[1-9]\d*$/.test(id)) {
       return res.status(400).json({
-        message: "Invalid application ID",
+        success: false,
+        message: "Invalid application ID.",
       });
     }
 
+    // Allowed statuses
     const allowedStatuses = [
       "NEW",
       "REVIEWING",
@@ -168,32 +208,76 @@ export const updateApplicationStatus = async (req, res) => {
 
     if (!allowedStatuses.includes(status)) {
       return res.status(400).json({
-        message: "Invalid application status",
+        success: false,
+        message: "Invalid application status.",
       });
     }
 
+    // Update database first
     const application = await updateApplicationStatusService(
       id,
       status
     );
 
-    return res.json({
-      message: "Application status updated",
-      application: {
-        ...application,
-        id: application.id.toString(),
-      },
-    });
+    const formattedApplication = {
+      ...application,
+      id: application.id.toString(),
+    };
+
+    // NEW does not send an email
+    if (status === "NEW") {
+      return res.status(200).json({
+        success: true,
+        emailSent: false,
+        message: "Application status updated. No email was sent.",
+        application: formattedApplication,
+      });
+    }
+
+    // Send the email corresponding to the selected status
+    try {
+      const emailResult = await sendApplicationStatusEmail({
+        to: application.email,
+        candidateName: application.name,
+        position: application.position,
+        status,
+      });
+
+      console.log(
+        `Application status email sent to ${application.email}. Message ID: ${emailResult.messageId}`
+      );
+
+      return res.status(200).json({
+        success: true,
+        emailSent: true,
+        message: `${status} email sent successfully to ${application.email}.`,
+        application: formattedApplication,
+      });
+    } catch (emailError) {
+      console.error(
+        `Failed to send ${status} email to ${application.email}:`,
+        emailError
+      );
+
+      return res.status(200).json({
+        success: true,
+        emailSent: false,
+        message:
+          "Application status was updated, but the email could not be sent. Please check the email configuration.",
+        application: formattedApplication,
+      });
+    }
   } catch (error) {
     console.error("Update application error:", error);
 
     return res.status(
       error.code === "P2025" ? 404 : 500
     ).json({
+      success: false,
       message:
         error.code === "P2025"
-          ? "Application not found"
-          : "Unable to update application status",
+          ? "Application not found."
+          : "Unable to update application status.",
     });
   }
 };
@@ -203,9 +287,10 @@ export const downloadResume = async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!/^\d+$/.test(id) || BigInt(id) <= 0n) {
+    if (!/^[1-9]\d*$/.test(id)) {
       return res.status(400).json({
-        message: "Invalid application ID",
+        success: false,
+        message: "Invalid application ID.",
       });
     }
 
@@ -213,7 +298,8 @@ export const downloadResume = async (req, res) => {
 
     if (!application) {
       return res.status(404).json({
-        message: "Application not found",
+        success: false,
+        message: "Application not found.",
       });
     }
 
@@ -226,7 +312,8 @@ export const downloadResume = async (req, res) => {
 
     if (!fs.existsSync(filePath)) {
       return res.status(404).json({
-        message: "Resume file not found",
+        success: false,
+        message: "Resume file not found.",
       });
     }
 
@@ -235,7 +322,8 @@ export const downloadResume = async (req, res) => {
     console.error("Resume download error:", error);
 
     return res.status(500).json({
-      message: "Unable to download resume",
+      success: false,
+      message: "Unable to download resume.",
     });
   }
 };
